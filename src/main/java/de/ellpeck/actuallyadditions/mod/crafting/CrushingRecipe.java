@@ -130,6 +130,8 @@ public class CrushingRecipe implements Recipe<RecipeInput> {
                                                         return DataResult.error(() -> "Recipe must contain at least 1 result");
                                                     } else if (resultArray.length > 2) {
                                                         return DataResult.error(() -> "Too many results for crushing recipe. The maximum is: 2");
+                                                    } else if (resultArray[0].chance != 1.0F) {
+                                                        return DataResult.error(() -> "The first result of a crushing recipe cannot have a chance other than 1.0, as the first result is always produced");
                                                     } else {
                                                         for (int i = 0; i < resultArray.length; i++) {
                                                             results.set(i, resultArray[i]);
