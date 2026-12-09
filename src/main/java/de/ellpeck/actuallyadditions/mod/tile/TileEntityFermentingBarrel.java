@@ -39,7 +39,7 @@ import javax.annotation.Nullable;
 import java.util.Optional;
 
 public class TileEntityFermentingBarrel extends TileEntityBase implements ISharingFluidHandler, MenuProvider {
-    public final FermentingBarrelMultiTank tanks = new FermentingBarrelMultiTank();
+    public final FermentingBarrelMultiTank tanks = new FermentingBarrelMultiTank(this::setChanged);
 
     public int currentProcessTime;
     private int lastInput;
@@ -205,8 +205,29 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
     public static class FermentingBarrelMultiTank implements IFluidHandler {
 
         private final int capacity = FluidType.BUCKET_VOLUME * 2;
-        public FluidTank inputTank = new FluidTank(capacity);
-        public FluidTank outputTank = new FluidTank(capacity);
+        private final Runnable onChanged;
+        public FluidTank inputTank;
+        public FluidTank outputTank;
+
+        public FermentingBarrelMultiTank() {
+            this(() -> {});
+        }
+
+        public FermentingBarrelMultiTank(Runnable onChanged) {
+            this.onChanged = onChanged;
+            this.inputTank = new FluidTank(capacity, TileEntityFermentingBarrel::validInput) {
+                @Override
+                protected void onContentsChanged() {
+                    FermentingBarrelMultiTank.this.onChanged.run();
+                }
+            };
+            this.outputTank = new FluidTank(capacity) {
+                @Override
+                protected void onContentsChanged() {
+                    FermentingBarrelMultiTank.this.onChanged.run();
+                }
+            };
+        }
 
         @Override
         public int getTanks() {
@@ -226,42 +247,12 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
 
         @Override
         public boolean isFluidValid(int tank, @Nonnull FluidStack stack) {
-            return tank == 0 && TileEntityFermentingBarrel.validInput(stack);
+            return tank == 0 && inputTank.isFluidValid(stack);
         }
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty() || !validInput(resource))
-                return 0;
-
-            if(action.simulate())
-            {
-                if (inputTank.isEmpty())
-                    return Math.min(capacity, resource.getAmount());
-                else
-                    return Math.min(capacity - inputTank.getFluid().getAmount(), resource.getAmount());
-            }
-            else {
-                if (inputTank.isEmpty()) {
-                    inputTank.fill(new FluidStack(resource.getFluidHolder(), Math.min(capacity, resource.getAmount())), FluidAction.EXECUTE);
-                    //TODO need to set the BE dirty.
-                    return inputTank.getFluid().getAmount();
-                }
-                else {
-                    int filledAmt = capacity - inputTank.getFluid().getAmount();
-                    if (resource.getAmount() < filledAmt) {
-                        inputTank.getFluid().grow(resource.getAmount());
-                        filledAmt = resource.getAmount();
-                    }
-                    else
-                        inputTank.getFluid().setAmount(capacity);
-
-                    if (filledAmt > 0){
-                        //TODO set BE dirty
-                    }
-                    return filledAmt;
-                }
-            }
+            return inputTank.fill(resource, action);
         }
 
         public CompoundTag writeNBT(HolderLookup.Provider lookupProvider) {
@@ -284,27 +275,13 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
         @Nonnull
         @Override
         public FluidStack drain(FluidStack resource, FluidAction action) {
-            if (resource.isEmpty() || resource.getFluid() != outputTank.getFluid().getFluid())
-                return FluidStack.EMPTY;
-
-            return drain(resource.getAmount(), action);
+            return outputTank.drain(resource, action);
         }
 
         @Nonnull
         @Override
         public FluidStack drain(int maxDrain, FluidAction action) {
-            int drained = maxDrain;
-            if (outputTank.getFluid().getAmount() < drained)
-            {
-                drained = outputTank.getFluid().getAmount();
-            }
-            FluidStack stack = new FluidStack(outputTank.getFluid().getFluidHolder(), drained);
-            if (action.execute() && drained > 0)
-            {
-                outputTank.getFluid().shrink(drained);
-                //TODO set BE dirty
-            }
-            return stack;
+            return outputTank.drain(maxDrain, action);
         }
     }
 }
