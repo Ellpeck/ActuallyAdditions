@@ -8,6 +8,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -165,7 +166,7 @@ public class EmpowererRecipe implements Recipe<RecipeInput> {
                                         .forGetter(recipe -> recipe.modifiers),
                                         Codec.INT.fieldOf("energy").forGetter(recipe -> recipe.energyPerStand),
                                         Codec.INT.fieldOf("color").forGetter(recipe -> recipe.particleColor),
-                                        Codec.INT.fieldOf("time").forGetter(recipe -> recipe.time)
+                                        ExtraCodecs.POSITIVE_INT.fieldOf("time").forGetter(recipe -> recipe.time)
                         )
                         .apply(instance, EmpowererRecipe::new)
         );

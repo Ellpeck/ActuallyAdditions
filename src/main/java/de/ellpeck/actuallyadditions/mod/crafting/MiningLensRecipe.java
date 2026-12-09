@@ -1,11 +1,11 @@
 package de.ellpeck.actuallyadditions.mod.crafting;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.random.Weight;
 import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.world.item.ItemStack;
@@ -85,7 +85,7 @@ public class MiningLensRecipe implements Recipe<RecipeInput>, WeightedEntry {
         private static final MapCodec<MiningLensRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
                                 Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.input),
-                                Codec.INT.fieldOf("weight").forGetter(recipe -> recipe.weight),
+                                ExtraCodecs.NON_NEGATIVE_INT.fieldOf("weight").forGetter(recipe -> recipe.weight),
                                 ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.output)
                         )
                         .apply(instance, MiningLensRecipe::new)

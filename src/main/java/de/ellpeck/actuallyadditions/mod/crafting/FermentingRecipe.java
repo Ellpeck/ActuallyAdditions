@@ -1,12 +1,12 @@
 package de.ellpeck.actuallyadditions.mod.crafting;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.ellpeck.actuallyadditions.mod.inventory.gui.FluidDisplay;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -116,7 +116,7 @@ public class FermentingRecipe implements Recipe<RecipeInput> {
                 instance -> instance.group(
                                 FluidStack.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input),
                                 FluidStack.CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
-                                Codec.INT.fieldOf("time").forGetter(recipe -> recipe.time)
+                                ExtraCodecs.POSITIVE_INT.fieldOf("time").forGetter(recipe -> recipe.time)
                         )
                         .apply(instance, FermentingRecipe::new)
         );

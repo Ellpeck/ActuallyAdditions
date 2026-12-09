@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -99,7 +100,7 @@ public class LiquidFuelRecipe implements Recipe<RecipeInput> {
                 instance -> instance.group(
                                 FluidStack.CODEC.fieldOf("fuel").forGetter(recipe -> recipe.fuel),
                                 Codec.INT.fieldOf("total_energy").forGetter(recipe -> recipe.totalEnergy),
-                                Codec.INT.fieldOf("burn_time").forGetter(recipe -> recipe.burnTime)
+                                ExtraCodecs.POSITIVE_INT.fieldOf("burn_time").forGetter(recipe -> recipe.burnTime)
                         )
                         .apply(instance, LiquidFuelRecipe::new)
         );

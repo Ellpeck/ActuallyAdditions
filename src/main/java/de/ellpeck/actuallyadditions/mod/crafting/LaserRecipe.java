@@ -1,6 +1,5 @@
 package de.ellpeck.actuallyadditions.mod.crafting;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.ellpeck.actuallyadditions.api.ActuallyAdditionsAPI;
@@ -8,6 +7,7 @@ import de.ellpeck.actuallyadditions.mod.blocks.ActuallyBlocks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -103,7 +103,7 @@ public class LaserRecipe implements Recipe<RecipeInput> {
                 instance -> instance.group(
                                 ItemStack.STRICT_SINGLE_ITEM_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
                                 Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(recipe -> recipe.itemIngredient),
-                                Codec.INT.fieldOf("energy").forGetter(recipe -> recipe.energy)
+                                ExtraCodecs.POSITIVE_INT.fieldOf("energy").forGetter(recipe -> recipe.energy)
                         )
                         .apply(instance, LaserRecipe::new)
         );
