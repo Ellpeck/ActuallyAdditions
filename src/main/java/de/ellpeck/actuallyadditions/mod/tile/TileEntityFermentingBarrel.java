@@ -226,12 +226,15 @@ public class TileEntityFermentingBarrel extends TileEntityBase implements IShari
 
         @Override
         public boolean isFluidValid(int tank, @Nonnull FluidStack stack) {
-            return tank == 0 && TileEntityFermentingBarrel.validInput(stack);
+            return tank == 0 && TileEntityFermentingBarrel.validInput(stack)
+                    && (inputTank.isEmpty() || FluidStack.isSameFluidSameComponents(stack, inputTank.getFluid()));
         }
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
             if (resource.isEmpty() || !validInput(resource))
+                return 0;
+            if (!inputTank.isEmpty() && !FluidStack.isSameFluidSameComponents(resource, inputTank.getFluid()))
                 return 0;
 
             if(action.simulate())
