@@ -42,7 +42,11 @@ public class BatLootModifier extends LootModifier {
 				looting = EnchantmentHelper.getEnchantmentLevel(livingentity.level().holderOrThrow(Enchantments.LOOTING), livingentity);
 			}
 			if (random.nextInt(15) <= looting * 2) {
-				generatedLoot.add(new ItemStack(ActuallyItems.BATS_WING.get(), random.nextInt(2 + looting) + 1));
+				ItemStack stack = new ItemStack(ActuallyItems.BATS_WING.get());
+				int maxStackSize = stack.getMaxStackSize();
+				int boundedLooting = Math.min(Math.max(looting, 0), maxStackSize);
+				stack.setCount(Math.min(random.nextInt(2 + boundedLooting) + 1, maxStackSize));
+				generatedLoot.add(stack);
 			}
 		}
 		return generatedLoot;

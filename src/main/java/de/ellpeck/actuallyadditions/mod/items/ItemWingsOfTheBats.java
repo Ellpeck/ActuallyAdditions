@@ -105,7 +105,11 @@ public class ItemWingsOfTheBats extends ItemBase {
 
                 if (event.getEntity().level().random.nextInt(15) <= looting * 2) {
                     LivingEntity entityLiving = event.getEntity();
-                    event.getDrops().add(new ItemEntity(event.getEntity().level(), entityLiving.getX(), entityLiving.getY(), entityLiving.getZ(), new ItemStack(ActuallyItems.BATS_WING.get(), event.getEntity().level().random.nextInt(2 + looting) + 1)));
+                    ItemStack stack = new ItemStack(ActuallyItems.BATS_WING.get());
+                    int maxStackSize = stack.getMaxStackSize();
+                    int boundedLooting = Math.min(Math.max(looting, 0), maxStackSize);
+                    stack.setCount(Math.min(event.getEntity().level().random.nextInt(2 + boundedLooting) + 1, maxStackSize));
+                    event.getDrops().add(new ItemEntity(event.getEntity().level(), entityLiving.getX(), entityLiving.getY(), entityLiving.getZ(), stack));
                 }
             }
         }
